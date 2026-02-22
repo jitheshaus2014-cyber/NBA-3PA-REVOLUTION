@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA 3PA Revolution - Analysis Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --accent-color: #3b82f6;
+            --text-main: #0f172a;
+            --text-dim: #64748b;
+            --border-color: #e2e8f0;
+            --btn-bg: #f1f5f9;
+            --curry-color: #f59e0b;
+        }
+
+        [data-theme="green"] {
+            --accent-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+
+        .theme-selector {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .btn-blue {
+            background: #3b82f6;
+        }
+
+        .btn-green {
+            background: #10b981;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 260px 1fr 300px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .panel {
+            padding: 24px;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            background: var(--bg-color);
+        }
+
+        .right-panel {
+            border-right: none;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-family: 'Outfit';
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        select,
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .btn-action {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+        }
+
+        .year-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .year-cb {
+            display: none;
+        }
+
+        .year-item {
+            font-size: 0.75rem;
+            border-radius: 6px;
+            background: var(--card-bg);
+            padding: 6px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+
+        .year-cb:checked+.year-item {
+            background: var(--accent-color);
+            color: white;
+            font-weight: 700;
+            border-color: var(--accent-color);
+        }
+
+        .content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+        }
+
+        .stat-val {
+            font-family: 'Outfit';
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: block;
+            color: var(--accent-color);
+        }
+
+        .stat-lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 320px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+        }
+
+        .analysis-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .analysis-title {
+            font-family: 'Outfit';
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .analysis-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin: 0;
+            color: var(--text-dim);
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .overlay-card {
+            background: white;
+            width: 100%;
+            max-width: 1000px;
+            height: 80vh;
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.1);
+        }
+
+        .close {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+
+<body data-theme="blue">
+
+    <header>
+        <h1 class="title">NBA 3PA Revolution</h1>
+        <span class="subtitle">Analysing the Strategic Transformation of Modern Basketball (2004-2024)</span>
+        <div class="theme-selector">
+            <div class="theme-btn btn-blue" onclick="setTheme('blue')"></div>
+            <div class="theme-btn btn-green" onclick="setTheme('green')"></div>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <aside class="panel">
+            <span class="section-title">Visualisation Type</span>
+            <select id="graphType" onchange="update()">
+                <option value="bar-line">Comparative Column + Line</option>
+                <option value="area">Volume Distribution (Area)</option>
+                <option value="line">Longitudinal Trend</option>
+                <option value="radar">Multi-Dimensional Analysis (Radar)</option>
+                <option value="scatter">Statistical Variation (Scatter)</option>
+            </select>
+
+            <span class="section-title">Year Selection</span>
+            <div class="year-grid" id="yearSelector"></div>
+
+            <button class="btn" onclick="selectAll(true)">SELECT ALL YEARS</button>
+            <button class="btn" onclick="selectAll(false)">DESELECT ALL</button>
+
+            <button class="btn btn-action" onclick="showComparison('league')">COMPARE LEAGUE TRENDS</button>
+        </aside>
+
+        <main class="content">
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <span class="stat-lbl">Aggregate League Attempts</span>
+                    <span class="stat-val" id="statTotal">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-lbl">Average Attempts / Game</span>
+                    <span class="stat-val" id="statAvg">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-lbl">Period Percentage Increase</span>
+                    <span class="stat-val" id="statIncrease">0%</span>
+                </div>
+            </div>
+
+            <span class="section-title" style="margin: 5px 0 -5px 0;">League-Wide Strategic Trend</span>
+            <div class="chart-container">
+                <canvas id="chart"></canvas>
+            </div>
+
+            <span class="section-title" id="curryChartTitle" style="margin: 5px 0 -5px 0; display: none;">Stephen Curry
+                Comparative Impact</span>
+            <div class="chart-container" id="curryChartContainer" style="display: none;">
+                <canvas id="curryChart"></canvas>
+            </div>
+        </main>
+
+        <aside class="panel right-panel">
+            <div class="analysis-box">
+                <h2 class="analysis-title">Strategic Catalyst Analysis</h2>
+                <p class="analysis-text">Quantifying Stephen Curry's individual contribution as the primary driver of
+                    modern perimeter efficiency.</p>
+                <button class="btn btn-action" id="curryBtn" onclick="toggleCurry()">ACTIVATE CURRY DATA</button>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <span class="section-title">Primary Metric</span>
+                <select id="metric" onchange="update()">
+                    <option value="total_attempts">Total Cumulative 3PA</option>
+                    <option value="avg_per_game">Mean 3PA Per Game</option>
+                </select>
+            </div>
+
+            <div id="curryStats" style="margin-top: 24px; display: none;">
+                <span class="section-title">STEPHEN CURRY ANNUAL TOTALS</span>
+                <div
+                    style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                        <thead style="background: var(--btn-bg);">
+                            <tr>
+                                <th
+                                    style="text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color);">
+                                    Year</th>
+                                <th
+                                    style="text-align: right; padding: 10px; border-bottom: 2px solid var(--border-color);">
+                                    3PA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="curryTotalBody"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-action" style="margin-top: 15px;" onclick="showComparison('curry')">COMPARE CURRY
+                    SEASONS</button>
+            </div>
+        </aside>
+    </div>
+
+    <div class="overlay" id="overlay">
+        <div class="overlay-card">
+            <span class="close" onclick="closeOverlay()">&times;</span>
+            <h2 style="font-family: Outfit; color: var(--accent-color); margin-bottom: 20px;">Detailed Year Comparison
+            </h2>
+            <div style="flex:1; min-height:0;"><canvas id="compareChart"></canvas></div>
+        </div>
+    </div>
+
+    <script>
+        const nbaData = [
+            { "year": "2004", "total_attempts": 35493, "avg_per_game": 29.85, "curry_attempts": 0, "curry_avg_per_game": 0 },
+            { "year": "2005", "total_attempts": 38748, "avg_per_game": 31.5, "curry_attempts": 0, "curry_avg_per_game": 0 },
+            { "year": "2006", "total_attempts": 39313, "avg_per_game": 31.96, "curry_attempts": 0, "curry_avg_per_game": 0 },
+            { "year": "2007", "total_attempts": 41671, "avg_per_game": 33.88, "curry_attempts": 0, "curry_avg_per_game": 0 },
+            { "year": "2008", "total_attempts": 44544, "avg_per_game": 36.21, "curry_attempts": 0, "curry_avg_per_game": 0 },
+            { "year": "2009", "total_attempts": 44559, "avg_per_game": 36.23, "curry_attempts": 0, "curry_avg_per_game": 0 },
+            { "year": "2010", "total_attempts": 44599, "avg_per_game": 36.26, "curry_attempts": 380, "curry_avg_per_game": 4.81 },
+            { "year": "2011", "total_attempts": 44284, "avg_per_game": 36.0, "curry_attempts": 342, "curry_avg_per_game": 4.68 },
+            { "year": "2012", "total_attempts": 36375, "avg_per_game": 36.74, "curry_attempts": 121, "curry_avg_per_game": 4.84 },
+            { "year": "2013", "total_attempts": 49037, "avg_per_game": 39.9, "curry_attempts": 600, "curry_avg_per_game": 7.69 },
+            { "year": "2014", "total_attempts": 52928, "avg_per_game": 43.03, "curry_attempts": 615, "curry_avg_per_game": 7.88 },
+            { "year": "2015", "total_attempts": 55117, "avg_per_game": 44.81, "curry_attempts": 646, "curry_avg_per_game": 8.07 },
+            { "year": "2016", "total_attempts": 59085, "avg_per_game": 48.04, "curry_attempts": 884, "curry_avg_per_game": 11.19 },
+            { "year": "2017", "total_attempts": 66237, "avg_per_game": 53.85, "curry_attempts": 788, "curry_avg_per_game": 9.97 },
+            { "year": "2018", "total_attempts": 71339, "avg_per_game": 58.0, "curry_attempts": 501, "curry_avg_per_game": 10.02 },
+            { "year": "2019", "total_attempts": 78742, "avg_per_game": 64.02, "curry_attempts": 810, "curry_avg_per_game": 11.74 },
+            { "year": "2020", "total_attempts": 72252, "avg_per_game": 68.23, "curry_attempts": 49, "curry_avg_per_game": 9.8 },
+            { "year": "2021", "total_attempts": 74822, "avg_per_game": 69.54, "curry_attempts": 801, "curry_avg_per_game": 12.71 },
+            { "year": "2022", "total_attempts": 86535, "avg_per_game": 70.35, "curry_attempts": 750, "curry_avg_per_game": 11.72 },
+            { "year": "2023", "total_attempts": 84164, "avg_per_game": 68.43, "curry_attempts": 639, "curry_avg_per_game": 11.41 },
+            { "year": "2024", "total_attempts": 86355, "avg_per_game": 70.21, "curry_attempts": 876, "curry_avg_per_game": 11.84 }
+        ];
+
+        let mainChart, curryLineChart, compareChart;
+        let selected = nbaData.map(d => d.year);
+        let curryMode = false;
+
+        function setTheme(t) {
+            document.body.setAttribute('data-theme', t);
+            update();
+        }
+
+        function selectAll(v) {
+            selected = v ? nbaData.map(d => d.year) : [];
+            document.querySelectorAll('.year-cb').forEach(c => c.checked = v);
+            update();
+        }
+
+        function initSelector() {
+            const grid = document.getElementById('yearSelector');
+            nbaData.forEach(d => {
+                const el = document.createElement('label');
+                el.innerHTML = `<input type="checkbox" class="year-cb" value="${d.year}" checked onchange="toggleYear('${d.year}', this.checked)"><div class="year-item">${d.year}</div>`;
+                grid.appendChild(el);
+            });
+        }
+
+        function toggleYear(y, v) {
+            if (v) selected.push(y); else selected = selected.filter(x => x !== y);
+            selected.sort();
+            update();
+        }
+
+        function update() {
+            const filtered = nbaData.filter(d => selected.includes(d.year));
+
+            // Stats
+            const total = filtered.reduce((a, b) => a + b.total_attempts, 0);
+            const avg = filtered.reduce((a, b) => a + b.avg_per_game, 0) / (filtered.length || 1);
+            const start = filtered[0]?.total_attempts || 0;
+            const end = filtered[filtered.length - 1]?.total_attempts || 0;
+            const inc = start ? ((end - start) / start * 100).toFixed(1) : 0;
+
+            document.getElementById('statTotal').innerText = total.toLocaleString();
+            document.getElementById('statAvg').innerText = avg.toFixed(2);
+            document.getElementById('statIncrease').innerText = inc + '%';
+
+            // Table
+            const tbody = document.getElementById('curryTotalBody');
+            tbody.innerHTML = '';
+            filtered.forEach(d => {
+                if (d.curry_attempts > 0) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td style="padding: 10px; border-bottom: 1px solid var(--border-color);">${d.year}</td><td style="text-align: right; padding: 10px; border-bottom: 1px solid var(--border-color); font-weight: 700;">${d.curry_attempts.toLocaleString()}</td>`;
+                    tbody.appendChild(tr);
+                }
+            });
+
+            render(filtered);
+        }
+
+        function render(filtered) {
+            const ctx = document.getElementById('chart').getContext('2d');
+            const cCtx = document.getElementById('curryChart').getContext('2d');
+
+            if (mainChart) mainChart.destroy();
+            if (curryLineChart) curryLineChart.destroy();
+
+            const type = document.getElementById('graphType').value;
+            const metric = document.getElementById('metric').value;
+            const color = getComputedStyle(document.body).getPropertyValue('--accent-color').trim();
+            const text = getComputedStyle(document.body).getPropertyValue('--text-main').trim();
+            const grid = getComputedStyle(document.body).getPropertyValue('--border-color').trim();
+
+            // Data subset for Curry graph (starts from his rookie year 2010)
+            const curryFiltered = filtered.filter(d => parseInt(d.year) >= 2010);
+            const curryMetric = metric === 'total_attempts' ? 'curry_attempts' : 'curry_avg_per_game';
+            const curryLabel = metric === 'total_attempts' ? 'Curry Annual Total 3PA' : 'Curry Mean 3PA / Game';
+
+            // Standard scales
+            let scales = {
+                x: { ticks: { color: text }, grid: { display: false } },
+                y: { ticks: { color: text }, grid: { color: grid }, beginAtZero: true }
+            };
+
+            let baseOptions = {
+                responsive: true, maintainAspectRatio: false,
+                animation: { duration: 1200, easing: 'easeOutQuart' },
+                scales: scales,
+                plugins: { legend: { labels: { color: text, font: { weight: 600 } } } }
+            };
+
+            // Define datasets based on type
+            let leagueData, curryData;
+            let finalType = type;
+
+            if (type === 'bar-line') {
+                finalType = 'bar';
+                leagueData = [
+                    { label: 'League Statistical Baseline', data: filtered.map(d => d[metric]), backgroundColor: color + '44', borderColor: color, borderWidth: 3 },
+                    { type: 'line', label: 'Trendline', data: filtered.map(d => d[metric]), borderColor: '#f87171', borderWidth: 2, tension: 0.4, pointRadius: 0 }
+                ];
+                curryData = [
+                    { label: curryLabel, data: curryFiltered.map(d => d[curryMetric] || 0), backgroundColor: '#f59e0b44', borderColor: '#f59e0b', borderWidth: 3 },
+                    { type: 'line', label: 'Curry Trend', data: curryFiltered.map(d => d[curryMetric] || 0), borderColor: '#f43f5e', borderWidth: 2, tension: 0.4, pointRadius: 0 }
+                ];
+            } else if (type === 'area') {
+                finalType = 'line';
+                leagueData = [{ label: 'League Volume', data: filtered.map(d => d[metric]), backgroundColor: color + '44', borderColor: color, borderWidth: 3, fill: true, tension: 0.35 }];
+                curryData = [{ label: curryLabel, data: curryFiltered.map(d => d[curryMetric] || 0), backgroundColor: '#f59e0b44', borderColor: '#f59e0b', borderWidth: 3, fill: true, tension: 0.35 }];
+            } else if (type === 'line') {
+                leagueData = [{ label: 'League Longitudinal Trend', data: filtered.map(d => d[metric]), borderColor: color, borderWidth: 4, tension: 0.4, pointRadius: 4 }];
+                curryData = [{ label: curryLabel, data: curryFiltered.map(d => d[curryMetric] || 0), borderColor: '#f59e0b', borderWidth: 4, tension: 0.4, pointRadius: 4 }];
+            } else if (type === 'radar') {
+                delete baseOptions.scales;
+                baseOptions.plugins.legend.position = 'right';
+                leagueData = [{ label: 'League Distribution', data: filtered.map(d => d[metric]), backgroundColor: color + '33', borderColor: color, borderWidth: 2 }];
+                curryData = [{ label: 'Curry Distribution', data: curryFiltered.map(d => d[curryMetric] || 0), backgroundColor: '#f59e0b33', borderColor: '#f59e0b', borderWidth: 2 }];
+            } else if (type === 'scatter') {
+                leagueData = [{ label: 'League Plot Points', data: filtered.map(d => ({ x: parseInt(d.year), y: d[metric] })), backgroundColor: color, pointRadius: 6 }];
+                curryData = [{ label: 'Curry Plot Points', data: curryFiltered.map(d => ({ x: parseInt(d.year), y: d[curryMetric] || 0 })), backgroundColor: '#f59e0b', pointRadius: 6 }];
+            }
+
+            // League Chart
+            mainChart = new Chart(ctx, { type: finalType, data: { labels: filtered.map(d => d.year), datasets: leagueData }, options: baseOptions });
+
+            // Curry Chart (Individual Scale and Focused Timeline)
+            if (curryMode) {
+                document.getElementById('curryChartContainer').style.display = 'block';
+                document.getElementById('curryChartTitle').style.display = 'block';
+                curryLineChart = new Chart(cCtx, {
+                    type: finalType,
+                    data: { labels: curryFiltered.map(d => d.year), datasets: curryData },
+                    options: JSON.parse(JSON.stringify(baseOptions))
+                });
+            } else {
+                document.getElementById('curryChartContainer').style.display = 'none';
+                document.getElementById('curryChartTitle').style.display = 'none';
+            }
+        }
+
+        function toggleCurry() {
+            curryMode = !curryMode;
+            document.getElementById('curryBtn').innerText = curryMode ? "REVERT TO LEAGUE ONLY" : "ACTIVATE CURRY DATA";
+            document.getElementById('curryStats').style.display = curryMode ? "block" : "none";
+            update();
+        }
+
+        function showComparison(type) {
+            let filtered = nbaData.filter(d => selected.includes(d.year));
+            if (type === 'curry') {
+                filtered = filtered.filter(d => parseInt(d.year) >= 2010);
+            }
+
+            if (filtered.length < 2) return alert("Select at least 2 distinct years with valid data.");
+            document.getElementById('overlay').style.display = 'flex';
+            const ctx = document.getElementById('compareChart').getContext('2d');
+            if (compareChart) compareChart.destroy();
+
+            const color = getComputedStyle(document.body).getPropertyValue('--accent-color').trim();
+            const text = getComputedStyle(document.body).getPropertyValue('--text-main').trim();
+            const grid = getComputedStyle(document.body).getPropertyValue('--border-color').trim();
+
+            const datasets = type === 'league' ?
+                [{ label: 'Cumulative League Attempts', data: filtered.map(d => d.total_attempts), backgroundColor: color }] :
+                [
+                    { label: 'Total 3PA', data: filtered.map(d => d.curry_attempts), backgroundColor: '#f59e0b', xAxisID: 'x' },
+                    { label: 'Mean 3PA / Game', data: filtered.map(d => d.curry_avg_per_game), backgroundColor: '#f43f5e', xAxisID: 'x2' }
+                ];
+
+            compareChart = new Chart(ctx, {
+                type: 'bar', data: { labels: filtered.map(d => d.year), datasets: datasets },
+                options: {
+                    indexAxis: 'y', maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: text } } },
+                    scales: {
+                        x: { title: { display: true, text: 'Total Attempts', color: text }, ticks: { color: text }, grid: { color: grid } },
+                        x2: {
+                            display: type === 'curry',
+                            position: 'top',
+                            title: { display: true, text: 'Mean Per Game', color: text },
+                            ticks: { color: text },
+                            grid: { display: false }
+                        },
+                        y: { ticks: { color: text }, grid: { display: false } }
+                    },
+                    animation: { duration: 1000, easing: 'easeOutQuart' }
+                }
+            });
+        }
+
+        function closeOverlay() { document.getElementById('overlay').style.display = 'none'; }
+
+        initSelector();
+        update();
+    </script>
+
+</body>
+
+</html>

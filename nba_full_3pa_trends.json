@@ -1,0 +1,200 @@
+[
+    {
+        "year": "2004",
+        "total_attempts": 35493,
+        "unique_games": 1189,
+        "avg_per_game": 29.85,
+        "curry_attempts": 0,
+        "curry_games": 0,
+        "curry_avg_per_game": 0
+    },
+    {
+        "year": "2005",
+        "total_attempts": 38748,
+        "unique_games": 1230,
+        "avg_per_game": 31.5,
+        "curry_attempts": 0,
+        "curry_games": 0,
+        "curry_avg_per_game": 0
+    },
+    {
+        "year": "2006",
+        "total_attempts": 39313,
+        "unique_games": 1230,
+        "avg_per_game": 31.96,
+        "curry_attempts": 0,
+        "curry_games": 0,
+        "curry_avg_per_game": 0
+    },
+    {
+        "year": "2007",
+        "total_attempts": 41671,
+        "unique_games": 1230,
+        "avg_per_game": 33.88,
+        "curry_attempts": 0,
+        "curry_games": 0,
+        "curry_avg_per_game": 0
+    },
+    {
+        "year": "2008",
+        "total_attempts": 44544,
+        "unique_games": 1230,
+        "avg_per_game": 36.21,
+        "curry_attempts": 0,
+        "curry_games": 0,
+        "curry_avg_per_game": 0
+    },
+    {
+        "year": "2009",
+        "total_attempts": 44559,
+        "unique_games": 1230,
+        "avg_per_game": 36.23,
+        "curry_attempts": 0,
+        "curry_games": 0,
+        "curry_avg_per_game": 0
+    },
+    {
+        "year": "2010",
+        "total_attempts": 44599,
+        "unique_games": 1230,
+        "avg_per_game": 36.26,
+        "curry_attempts": 380,
+        "curry_games": 79,
+        "curry_avg_per_game": 4.81
+    },
+    {
+        "year": "2011",
+        "total_attempts": 44284,
+        "unique_games": 1230,
+        "avg_per_game": 36.0,
+        "curry_attempts": 342,
+        "curry_games": 73,
+        "curry_avg_per_game": 4.68
+    },
+    {
+        "year": "2012",
+        "total_attempts": 36375,
+        "unique_games": 990,
+        "avg_per_game": 36.74,
+        "curry_attempts": 121,
+        "curry_games": 25,
+        "curry_avg_per_game": 4.84
+    },
+    {
+        "year": "2013",
+        "total_attempts": 49037,
+        "unique_games": 1229,
+        "avg_per_game": 39.9,
+        "curry_attempts": 600,
+        "curry_games": 78,
+        "curry_avg_per_game": 7.69
+    },
+    {
+        "year": "2014",
+        "total_attempts": 52928,
+        "unique_games": 1230,
+        "avg_per_game": 43.03,
+        "curry_attempts": 615,
+        "curry_games": 78,
+        "curry_avg_per_game": 7.88
+    },
+    {
+        "year": "2015",
+        "total_attempts": 55117,
+        "unique_games": 1230,
+        "avg_per_game": 44.81,
+        "curry_attempts": 646,
+        "curry_games": 80,
+        "curry_avg_per_game": 8.07
+    },
+    {
+        "year": "2016",
+        "total_attempts": 59085,
+        "unique_games": 1230,
+        "avg_per_game": 48.04,
+        "curry_attempts": 884,
+        "curry_games": 79,
+        "curry_avg_per_game": 11.19
+    },
+    {
+        "year": "2017",
+        "total_attempts": 66237,
+        "unique_games": 1230,
+        "avg_per_game": 53.85,
+        "curry_attempts": 788,
+        "curry_games": 79,
+        "curry_avg_per_game": 9.97
+    },
+    {
+        "year": "2018",
+        "total_attempts": 71339,
+        "unique_games": 1230,
+        "avg_per_game": 58.0,
+        "curry_attempts": 501,
+        "curry_games": 50,
+        "curry_avg_per_game": 10.02
+    },
+    {
+        "year": "2019",
+        "total_attempts": 78742,
+        "unique_games": 1230,
+        "avg_per_game": 64.02,
+        "curry_attempts": 810,
+        "curry_games": 69,
+        "curry_avg_per_game": 11.74
+    },
+    {
+        "year": "2020",
+        "total_attempts": 72252,
+        "unique_games": 1059,
+        "avg_per_game": 68.23,
+        "curry_attempts": 49,
+        "curry_games": 5,
+        "curry_avg_per_game": 9.8
+    },
+    {
+        "year": "2021",
+        "total_attempts": 74822,
+        "unique_games": 1076,
+        "avg_per_game": 69.54,
+        "curry_attempts": 801,
+        "curry_games": 63,
+        "curry_avg_per_game": 12.71
+    },
+    {
+        "year": "2022",
+        "total_attempts": 86535,
+        "unique_games": 1230,
+        "avg_per_game": 70.35,
+        "curry_attempts": 750,
+        "curry_games": 64,
+        "curry_avg_per_game": 11.72
+    },
+    {
+        "year": "2023",
+        "total_attempts": 84164,
+        "unique_games": 1230,
+        "avg_per_game": 68.43,
+        "curry_attempts": 639,
+        "curry_games": 56,
+        "curry_avg_per_game": 11.41
+    },
+    {
+        "year": "2024",
+        "total_attempts": 86355,
+        "unique_games": 1230,
+        "avg_per_game": 70.21,
+        "curry_attempts": 876,
+        "curry_games": 74,
+        "curry_avg_per_game": 11.84
+    },
+    {
+        "year": "2025",
+        "total_attempts": 92454,
+        "unique_games": 1230,
+        "avg_per_game": 75.17,
+        "curry_attempts": 784,
+        "curry_games": 70,
+        "curry_avg_per_game": 11.2
+    }
+]
